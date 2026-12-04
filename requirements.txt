@@ -1,0 +1,10 @@
+aiofiles
+aiosqlite
+alembic
+fastapi
+pydantic-settings
+SQLAlchemy
+uvicorn
+PyJWT
+bcrypt
+python-multipart

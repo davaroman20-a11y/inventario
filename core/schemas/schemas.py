@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Literal, Optional
 from datetime import datetime
 from pydantic import BaseModel, Field, model_validator
 
@@ -112,3 +112,24 @@ class FacturaDetalladaResponse(BaseModel):
     iva: float
     total_pagar: float
     orden: OrdenFacturaResponse
+
+
+class UsuarioCreate(BaseModel):
+    email: str = Field(..., min_length=1, max_length=255)
+    nombre: str = Field(..., min_length=1, max_length=100)
+    password: str = Field(..., min_length=8, max_length=72)
+    rol: Literal["gerente", "mecanico"]
+
+
+class UsuarioResponse(BaseModel):
+    id: int
+    email: str
+    nombre: str
+    rol: str
+
+    model_config = {"from_attributes": True}
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str
