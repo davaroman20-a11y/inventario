@@ -12,6 +12,7 @@ from routers.mecanicos import router as router_mecanicos
 from routers.ordenes import router as router_ordenes
 from routers.repuestos import router as router_repuestos
 from routers.facturas import router as router_facturas
+from routers.auth import router as router_auth
 
 def preparar_base_datos(conn):
     # create_all crea tablas nuevas, pero no agrega columnas a tablas existentes.
@@ -28,13 +29,11 @@ def preparar_base_datos(conn):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    print("---- Conectando con la base de datos y creando tablas ----")
     async with engine.begin() as conn:
         await conn.run_sync(preparar_base_datos)
-    print("Base de datos lista")
+    print("Iniciando API taller mecánico")
     yield
-    print("Apagando el servidor")
-    await engine.dispose()
+    print("apagando el servidor...")
 
 
 app = FastAPI(
@@ -49,6 +48,7 @@ app.include_router(router_ordenes)
 app.include_router(router_mecanicos)
 app.include_router(router_repuestos)
 app.include_router(router_facturas)
+app.include_router(router_auth)
 
 
 @app.get("/prueba-yield")

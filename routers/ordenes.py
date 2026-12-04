@@ -11,16 +11,22 @@ from core.models.orden import Orden
 from core.models.orden_repuesto import OrdenRepuesto
 from core.models.repuesto import Repuesto
 from core.models.factura import Factura
+from core.models.usuario import Usuario as UsuarioModel
 from core.schemas.schemas import (
     OrdenCreate, OrdenPatch, OrdenUpdate, AgregarRepuestoOrden,
     RepuestoEnOrdenResponse,
 )
+from dependencias import obtener_usuario_actual, requerir_gerente
 
 router = APIRouter(prefix="/ordenes", tags=["Ordenes de servicio"])
 
 
 @router.post("", status_code=201)
-async def crear_orden(orden: OrdenCreate, db: AsyncSession = Depends(obtener_db)):
+async def crear_orden(
+    orden: OrdenCreate,
+    usuario: UsuarioModel = Depends(obtener_usuario_actual),
+    db: AsyncSession = Depends(obtener_db),
+):
     mecanico = await db.get(Mecanico, orden.mecanico_id)
     if not mecanico:
         raise HTTPException(status_code=404, detail="El mecánico no existe")
@@ -81,7 +87,11 @@ async def actualizar_orden(placa: str, datos: OrdenUpdate, db: AsyncSession = De
 
 
 @router.delete("/{placa}", status_code=204)
-async def eliminar_orden(placa: str, db: AsyncSession = Depends(obtener_db)):
+async def eliminar_orden(
+    placa: str,
+    usuario: UsuarioModel = Depends(requerir_gerente),
+    db: AsyncSession = Depends(obtener_db),
+):
     resultado = await db.execute(select(Orden).where(Orden.placa == placa.upper()))
     orden = resultado.scalar_one_or_none()
     if not orden:
@@ -95,7 +105,10 @@ async def eliminar_orden(placa: str, db: AsyncSession = Depends(obtener_db)):
 
 @router.patch("/{orden_id}")
 async def actualizacion_parcial(
-    orden_id: int, orden_patch: OrdenPatch, db: AsyncSession = Depends(obtener_db)
+    orden_id: int,
+    orden_patch: OrdenPatch,
+    usuario: UsuarioModel = Depends(obtener_usuario_actual),
+    db: AsyncSession = Depends(obtener_db),
 ):
     resultado = await db.execute(
         select(Orden).options(selectinload(Orden.repuestos_usados)).where(Orden.id == orden_id)

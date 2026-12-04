@@ -5,7 +5,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.database import obtener_db
 from core.models.mecanico import Mecanico
+from core.models.usuario import Usuario as UsuarioModel
 from core.schemas.schemas import MecanicoCreate, MecanicoResponse
+from dependencias import requerir_gerente
 
 router = APIRouter(prefix="/mecanicos", tags=["Mecanicos"])
 
@@ -13,6 +15,7 @@ router = APIRouter(prefix="/mecanicos", tags=["Mecanicos"])
 @router.post("", response_model=MecanicoResponse, status_code=201)
 async def crear_mecanico(
     mecanico: MecanicoCreate,
+    usuario: UsuarioModel = Depends(requerir_gerente),
     db: AsyncSession = Depends(obtener_db),
 ):
     nuevo_mecanico = Mecanico(**mecanico.model_dump())
